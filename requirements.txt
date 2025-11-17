@@ -1,0 +1,8 @@
+crewai
+crewai-tools
+langchain-community
+langchain-openai
+python-dotenv
+requests
+pillow
+pyyaml

@@ -1,0 +1,171 @@
+research_task:
+  description: >
+    Conduct comprehensive research on the topic: {topic}.
+    
+    Your research should include:
+    1. Latest trends and developments in this area
+    2. Key statistics and data points that are compelling
+    3. Main pain points or interests of the target audience
+    4. Current conversation topics and hashtags related to {topic}
+    5. Notable figures, brands, or organizations in this space
+    6. Interesting facts or insights that would engage Instagram users
+    7. Potential hooks or angles that could make the content go viral
+    
+    Focus on information that is:
+    - Accurate and fact-checked
+    - Recent and relevant (prefer information from the last 6 months)
+    - Engaging and shareable
+    - Suitable for Instagram's visual and text format
+  expected_output: >
+    A comprehensive research brief document containing:
+    - 5-7 key insights or facts about {topic}
+    - 3-5 trending hashtags currently being used
+    - Target audience analysis (demographics, interests, pain points)
+    - 2-3 potential content angles or hooks
+    - Relevant statistics or data points
+    - Sources and references for fact-checking
+  agent: research_agent
+
+content_writing_task:
+  description: >
+    Using the research provided, create compelling Instagram content about {topic}.
+    
+    You must create:
+    1. SHORT-FORM CAPTION (100-150 characters):
+       - Punchy and attention-grabbing
+       - Works as a standalone hook
+       - Includes an emoji or two for visual appeal
+    
+    2. LONG-FORM CAPTION (800-1200 characters):
+       - Engaging opening hook
+       - 3-4 paragraphs with valuable information
+       - Personal or relatable tone
+       - Storytelling elements where appropriate
+       - Strategic line breaks for readability
+       - Emojis used tastefully
+    
+    3. HASHTAGS:
+       - 15-20 relevant hashtags
+       - Mix of popular, medium, and niche tags
+       - Include trending hashtags when relevant
+    
+    4. CALL-TO-ACTION (CTA):
+       - Clear and compelling
+       - Encourages engagement (comment, share, save, or click link)
+    
+    Base your writing on the research provided and ensure all facts are accurate.
+    Write in a conversational, engaging tone that resonates with Instagram users.
+  expected_output: >
+    A complete Instagram post package with:
+    - Short-form caption (100-150 chars)
+    - Long-form caption (800-1200 chars)
+    - 15-20 strategic hashtags
+    - Compelling call-to-action
+    - All content formatted and ready to copy-paste into Instagram
+  agent: content_writer_agent
+  context:
+    - research_task
+
+review_task:
+  description: >
+    Review and edit the Instagram content to ensure it meets publication standards.
+    
+    Your review should check for:
+    1. GRAMMAR AND SPELLING:
+       - No typos or grammatical errors
+       - Proper punctuation and capitalization
+       - Correct emoji usage
+    
+    2. CLARITY AND READABILITY:
+       - Clear and concise messaging
+       - Appropriate line breaks and formatting
+       - Easy to read on mobile devices
+       - No jargon unless necessary (and explained)
+    
+    3. ENGAGEMENT OPTIMIZATION:
+       - Strong opening hook
+       - Compelling storytelling
+       - Clear value proposition
+       - Effective call-to-action
+    
+    4. INSTAGRAM BEST PRACTICES:
+       - Appropriate caption length
+       - Strategic hashtag placement
+       - Mobile-friendly formatting
+       - Authenticity and relatability
+    
+    5. TONE AND BRAND VOICE:
+       - Consistent tone throughout
+       - Appropriate for the target audience
+       - Avoids controversial or divisive language
+       - Maintains professional yet approachable voice
+    
+    6. ACCURACY:
+       - All facts are correct based on research
+       - Claims are supported
+       - No misleading information
+    
+    Make necessary edits and provide the final polished version ready for publication.
+  expected_output: >
+    Final, publication-ready Instagram content including:
+    - Edited short-form caption
+    - Edited long-form caption
+    - Refined hashtag list
+    - Polished call-to-action
+    - Brief editor's notes on changes made
+    - Confirmation that content is ready to publish
+  agent: reviewer_agent
+  context:
+    - research_task
+    - content_writing_task
+
+image_prompt_generation_task:
+  description: >
+    Create detailed, optimized prompts for AI image generation that will 
+    accompany the Instagram post about {topic}.
+    
+    Generate 3 different image prompts, each with a unique angle:
+    
+    PROMPT 1 - Hero/Main Image:
+    - Eye-catching and scroll-stopping
+    - Directly represents the core topic
+    - Professional and polished aesthetic
+    
+    PROMPT 2 - Detailed/Informative Image:
+    - Shows specific details or concepts
+    - Educational or explanatory visual
+    - Clean and clear composition
+    
+    PROMPT 3 - Lifestyle/Contextual Image:
+    - Shows topic in real-world context
+    - Relatable and aspirational
+    - Human element or storytelling angle
+    
+    Each prompt should include:
+    - Main subject and action
+    - Visual style (photography, illustration, 3D render, etc.)
+    - Lighting and mood
+    - Color palette
+    - Composition and framing
+    - Background and environment
+    - Technical details (camera angle, depth of field, etc.)
+    - Quality descriptors (high resolution, professional, detailed)
+    
+    Optimize prompts for text-to-image AI models (Stable Diffusion, DALL-E, Midjourney).
+    Ensure prompts will generate Instagram-worthy visuals that are:
+    - High quality and professional
+    - Visually appealing and engaging
+    - Consistent with Instagram aesthetics
+    - Suitable for the target audience
+  expected_output: >
+    Three detailed image generation prompts:
+    1. Prompt 1 (Hero Image): 150-200 word detailed prompt
+    2. Prompt 2 (Detail Image): 150-200 word detailed prompt
+    3. Prompt 3 (Lifestyle Image): 150-200 word detailed prompt
+    
+    Each prompt formatted and ready to be sent to an image generation API.
+    Include brief rationale for each prompt explaining how it complements the content.
+  agent: image_prompt_generator_agent
+  context:
+    - research_task
+    - review_task
