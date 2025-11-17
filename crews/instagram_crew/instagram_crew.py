@@ -4,11 +4,14 @@ Multi-agent system for generating Instagram-ready content with AI-generated imag
 """
 
 import os
+from dotenv import load_dotenv
 import yaml
 from typing import Dict, Any
 from crewai import Agent, Task, Crew, Process
 from langchain_openai import ChatOpenAI
 from tools.custom_tool import generate_image, ImageGenerationTool, save_generated_image
+
+load_dotenv()
 
 
 class InstagramCrew:
@@ -158,7 +161,7 @@ class InstagramCrew:
             agents=list(agents.values()),
             tasks=list(tasks.values()),
             process=Process.sequential,
-            verbose=2
+            verbose=False
         )
         
         # Execute the crew
@@ -176,20 +179,19 @@ class InstagramCrew:
             'tasks_completed': len(tasks)
         }
     
-    def generate_images(self, prompts: list, provider: str = "segmind") -> list:
+    def generate_images(self, prompts: list) -> list:
         """
-        Generate images from prompts using the specified API
+        Generate images from prompts using Nano Banana API
         
         Args:
             prompts: List of image generation prompts
-            provider: API provider to use ('segmind', 'nano_banana', or 'stability')
         
         Returns:
-            List of generated image paths
+            List of generated image response data
         """
-        print(f"\n🎨 Generating {len(prompts)} images using {provider}...\n")
+        print(f"\n🎨 Generating {len(prompts)} images using Nano Banana API...\n")
         
-        image_tool = ImageGenerationTool(api_provider=provider)
+        image_tool = ImageGenerationTool()
         generated_images = []
         
         for i, prompt in enumerate(prompts, 1):
@@ -197,16 +199,10 @@ class InstagramCrew:
             result = image_tool.generate(prompt)
             
             if result['success']:
-                # Save the image
-                filename = f"{self.topic.replace(' ', '_').lower()}_image_{i}.png"
-                
-                if result.get('image_data'):
-                    filepath = save_generated_image(result['image_data'], filename)
-                    generated_images.append(filepath)
-                    print(f"✅ Image {i} saved to: {filepath}")
-                elif result.get('image_url'):
-                    generated_images.append(result['image_url'])
-                    print(f"✅ Image {i} URL: {result['image_url']}")
+                response_data = result.get('response_data', {})
+                generated_images.append(response_data)
+                print(f"✅ Image {i} generation request submitted")
+                print(f"   Response: {response_data}")
             else:
                 print(f"❌ Image {i} generation failed: {result.get('error')}")
         
@@ -236,7 +232,7 @@ def main():
     ]
     
     # Uncomment to generate images
-    # images = crew.generate_images(example_prompts, provider="segmind")
+    # images = crew.generate_images(example_prompts)
     # print(f"\n✅ Generated {len(images)} images")
 
 

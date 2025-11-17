@@ -41,68 +41,27 @@ class ImageGenerationTool:
         
         return api_key
     
-    def generate_with_segmind(self, prompt: str, **kwargs) -> Dict[str, Any]:
-        """
-        Generate image using Segmind API
-        
-        Args:
-            prompt: The text prompt for image generation
-            **kwargs: Additional parameters (negative_prompt, num_images, etc.)
-        """
-        url = "https://api.segmind.com/v1/sd2.1-txt2img"
-        
-        payload = {
-            "prompt": prompt,
-            "negative_prompt": kwargs.get("negative_prompt", "low quality, blurry, pixelated"),
-            "samples": kwargs.get("num_images", 1),
-            "scheduler": kwargs.get("scheduler", "UniPC"),
-            "num_inference_steps": kwargs.get("steps", 25),
-            "guidance_scale": kwargs.get("guidance_scale", 7.5),
-            "seed": kwargs.get("seed", -1),
-            "img_width": kwargs.get("width", 1024),
-            "img_height": kwargs.get("height", 1024),
-        }
-        
-        headers = {
-            "x-api-key": self.api_key,
-            "Content-Type": "application/json"
-        }
-        
-        try:
-            response = requests.post(url, json=payload, headers=headers)
-            response.raise_for_status()
-            
-            # Segmind returns base64 encoded image
-            return {
-                "success": True,
-                "image_data": response.content,
-                "format": "base64",
-                "provider": "segmind"
-            }
-        except Exception as e:
-            return {
-                "success": False,
-                "error": str(e),
-                "provider": "segmind"
-            }
+
     
-    def generate_with_nano_banana(self, prompt: str, **kwargs) -> Dict[str, Any]:
+    def generate(self, prompt: str, **kwargs) -> Dict[str, Any]:
         """
         Generate image using Nano Banana API
         
         Args:
             prompt: The text prompt for image generation
-            **kwargs: Additional parameters
+            **kwargs: Additional parameters (num_images, image_size, callback_url)
+        
+        Returns:
+            Dictionary containing success status and response data
         """
-        url = "https://api.nanobanana.com/generate"
+        url = "https://api.nanobananaapi.ai/api/v1/nanobanana/generate"
         
         payload = {
             "prompt": prompt,
-            "negative_prompt": kwargs.get("negative_prompt", "low quality, blurry"),
-            "width": kwargs.get("width", 1024),
-            "height": kwargs.get("height", 1024),
-            "num_inference_steps": kwargs.get("steps", 30),
-            "guidance_scale": kwargs.get("guidance_scale", 7.5),
+            "numImages": kwargs.get("num_images", 1),
+            "type": "TEXTTOIAMGE",
+            "image_size": kwargs.get("image_size", "16:9"),
+            "callBackUrl": kwargs.get("callback_url", "https://your-callback-url.com/callback")
         }
         
         headers = {
@@ -117,8 +76,8 @@ class ImageGenerationTool:
             result = response.json()
             return {
                 "success": True,
-                "image_url": result.get("image_url"),
-                "format": "url",
+                "response_data": result,
+                "format": "json",
                 "provider": "nano_banana"
             }
         except Exception as e:
@@ -128,97 +87,26 @@ class ImageGenerationTool:
                 "provider": "nano_banana"
             }
     
-    def generate_with_stability(self, prompt: str, **kwargs) -> Dict[str, Any]:
-        """
-        Generate image using Stability AI API
-        
-        Args:
-            prompt: The text prompt for image generation
-            **kwargs: Additional parameters
-        """
-        url = "https://api.stability.ai/v1/generation/stable-diffusion-xl-1024-v1-0/text-to-image"
-        
-        payload = {
-            "text_prompts": [
-                {
-                    "text": prompt,
-                    "weight": 1
-                },
-                {
-                    "text": kwargs.get("negative_prompt", "low quality, blurry, distorted"),
-                    "weight": -1
-                }
-            ],
-            "cfg_scale": kwargs.get("guidance_scale", 7),
-            "height": kwargs.get("height", 1024),
-            "width": kwargs.get("width", 1024),
-            "samples": kwargs.get("num_images", 1),
-            "steps": kwargs.get("steps", 30),
-        }
-        
-        headers = {
-            "Authorization": f"Bearer {self.api_key}",
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-        }
-        
-        try:
-            response = requests.post(url, json=payload, headers=headers)
-            response.raise_for_status()
-            
-            result = response.json()
-            return {
-                "success": True,
-                "image_data": result["artifacts"][0]["base64"],
-                "format": "base64",
-                "provider": "stability"
-            }
-        except Exception as e:
-            return {
-                "success": False,
-                "error": str(e),
-                "provider": "stability"
-            }
-    
-    def generate(self, prompt: str, **kwargs) -> Dict[str, Any]:
-        """
-        Generate image using the configured API provider
-        
-        Args:
-            prompt: The text prompt for image generation
-            **kwargs: Additional parameters specific to the provider
-        """
-        if self.api_provider == "segmind":
-            return self.generate_with_segmind(prompt, **kwargs)
-        elif self.api_provider == "nano_banana":
-            return self.generate_with_nano_banana(prompt, **kwargs)
-        elif self.api_provider == "stability":
-            return self.generate_with_stability(prompt, **kwargs)
-        else:
-            return {
-                "success": False,
-                "error": f"Unsupported provider: {self.api_provider}"
-            }
+
 
 
 @tool("Image Generation Tool")
-def generate_image(prompt: str, provider: str = "segmind") -> str:
+def generate_image(prompt: str) -> str:
     """
-    Generate an image from a text prompt using AI image generation APIs.
+    Generate an image from a text prompt using Nano Banana API.
     
     Args:
         prompt: Detailed text description of the image to generate
-        provider: API provider to use ('segmind', 'nano_banana', or 'stability')
     
     Returns:
         Status message about the image generation result
     """
     try:
-        tool = ImageGenerationTool(api_provider=provider)
+        tool = ImageGenerationTool()
         result = tool.generate(prompt)
         
         if result["success"]:
-            return f"Image generated successfully using {result['provider']}. Format: {result.get('format', 'unknown')}"
+            return f"Image generated successfully using Nano Banana API."
         else:
             return f"Image generation failed: {result.get('error', 'Unknown error')}"
     except Exception as e:
@@ -252,16 +140,14 @@ def save_generated_image(image_data: bytes, filename: str, output_dir: str = "ge
 
 # Example usage
 if __name__ == "__main__":
-    # Test the tool
+    # Test the tool with Nano Banana
     test_prompt = "A futuristic electric car driving through a neon-lit city at night, cinematic photography, high detail, 4k"
     
-    tool = ImageGenerationTool(api_provider="segmind")
+    tool = ImageGenerationTool()
     result = tool.generate(test_prompt)
     
     if result["success"]:
-        print("Image generated successfully!")
-        if result.get("image_data"):
-            saved_path = save_generated_image(result["image_data"], "test_image.png")
-            print(f"Image saved to: {saved_path}")
+        print("Image generated successfully using Nano Banana!")
+        print(f"Response: {result.get('response_data')}")
     else:
         print(f"Generation failed: {result.get('error')}")

@@ -57,14 +57,13 @@ def validate_environment():
         print("\nPlease set these variables in your .env file")
         return False
     
-    # Check for at least one image generation API key
-    image_apis = ['SEGMIND_API_KEY', 'NANO_BANANA_API_KEY', 'STABILITY_API_KEY']
-    has_image_api = any(os.getenv(api) for api in image_apis)
+    # Check for Nano Banana API key
+    has_image_api = os.getenv('NANO_BANANA_API_KEY')
     
     if not has_image_api:
-        print("\n⚠️  WARNING: No image generation API key found.")
+        print("\n⚠️  WARNING: NANO_BANANA_API_KEY not found.")
         print("   Image generation will not be available.")
-        print(f"   Set one of: {', '.join(image_apis)}")
+        print("   Add NANO_BANANA_API_KEY to your .env file to enable images.")
         print("\n   You can still generate content without images.\n")
     
     return True
@@ -191,11 +190,11 @@ def main():
         print("🎨 IMAGE GENERATION")
         print("="*60)
         
-        # Check if image API is available
-        has_image_api = any(os.getenv(api) for api in ['SEGMIND_API_KEY', 'NANO_BANANA_API_KEY', 'STABILITY_API_KEY'])
+        # Check if Nano Banana API is available
+        has_image_api = os.getenv('NANO_BANANA_API_KEY')
         
         if has_image_api:
-            generate_images = input("\nWould you like to generate images? (yes/no): ").strip().lower()
+            generate_images = input("\nWould you like to generate images with Nano Banana? (yes/no): ").strip().lower()
             
             if generate_images in ['yes', 'y']:
                 # Extract prompts from result
@@ -203,46 +202,23 @@ def main():
                 
                 if prompts:
                     print(f"\n✅ Found {len(prompts)} image prompts")
+                    print("\n🎨 Generating images using Nano Banana API...")
                     
-                    # Choose provider
-                    print("\nAvailable providers:")
-                    providers = []
-                    if os.getenv('SEGMIND_API_KEY'):
-                        providers.append('segmind')
-                        print("  1. Segmind")
-                    if os.getenv('NANO_BANANA_API_KEY'):
-                        providers.append('nano_banana')
-                        print("  2. Nano Banana")
-                    if os.getenv('STABILITY_API_KEY'):
-                        providers.append('stability')
-                        print("  3. Stability AI")
+                    # Generate images
+                    images = crew.generate_images(prompts)
                     
-                    provider_choice = input(f"\nSelect provider (1-{len(providers)}): ").strip()
-                    
-                    try:
-                        provider_idx = int(provider_choice) - 1
-                        if 0 <= provider_idx < len(providers):
-                            provider = providers[provider_idx]
-                            
-                            # Generate images
-                            images = crew.generate_images(prompts, provider=provider)
-                            
-                            if images:
-                                print(f"\n✅ Successfully generated {len(images)} images!")
-                                for i, img_path in enumerate(images, 1):
-                                    print(f"   {i}. {img_path}")
-                            else:
-                                print("\n❌ No images were generated")
-                        else:
-                            print("❌ Invalid provider selection")
-                    except ValueError:
-                        print("❌ Invalid input")
+                    if images:
+                        print(f"\n✅ Successfully generated {len(images)} images!")
+                        for i, img_info in enumerate(images, 1):
+                            print(f"   {i}. {img_info}")
+                    else:
+                        print("\n❌ No images were generated")
                 else:
                     print("\n⚠️  Could not extract prompts from the result.")
                     print("   You can manually copy the prompts from the output above.")
         else:
             print("\n⚠️  Image generation is not available.")
-            print("   Please configure an image generation API key in your .env file")
+            print("   Please add NANO_BANANA_API_KEY to your .env file")
         
         # Final message
         print("\n" + "="*60)
